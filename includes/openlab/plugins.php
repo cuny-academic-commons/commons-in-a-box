@@ -54,8 +54,8 @@ class CBox_Plugins_OpenLab {
 			'plugin_name'       => 'BP Classic',
 			'cbox_name'         => __( 'BP Classic', 'commons-in-a-box' ),
 			'cbox_description'  => __( 'BP Classic provides compatibility with legacy plugins when running version 12.0+ of BuddyPress.', 'commons-in-a-box' ),
-			'version'           => '1.4.0',
-			'download_url'      => 'http://downloads.wordpress.org/plugin/bp-classic.1.4.0.zip',
+			'version'           => '1.4.1',
+			'download_url'      => 'http://downloads.wordpress.org/plugin/bp-classic.1.4.1.zip',
 			'network'           => true,
 		) );
 
