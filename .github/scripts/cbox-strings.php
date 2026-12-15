@@ -61,7 +61,13 @@ function cbox_strings_generate( $dir, $strings_dir ) {
 
 	$package = basename( $dir );
 
-	$translations = new Translations();
+	// WP-CLI 3.x (gettext/gettext v5) has its own Translations class, which its
+	// extractor requires; 2.x (gettext v4) uses gettext's directly.
+	if ( class_exists( 'WP_CLI\I18n\Translations' ) ) {
+		$translations = \WP_CLI\I18n\Translations::create( CBOX_STRINGS_TEXTDOMAIN );
+	} else {
+		$translations = new Translations();
+	}
 	$translations->setDomain( CBOX_STRINGS_TEXTDOMAIN );
 
 	// Same options and exclusions as `wp i18n make-pot`.
@@ -73,6 +79,8 @@ function cbox_strings_generate( $dir, $strings_dir ) {
 			'exclude'       => [ 'node_modules', '.git', '.svn', '.hg', 'vendor', 'Gruntfile.js', 'webpack.config.js', '*.min.js', 'test', 'tests' ],
 			'extensions'    => [ 'php' ],
 			'addReferences' => false,
+			// Used by WP-CLI 3.x to filter by text domain; 2.x reads it from $translations.
+			'domain'        => CBOX_STRINGS_TEXTDOMAIN,
 		]
 	);
 
@@ -92,32 +100,28 @@ function cbox_strings_generate( $dir, $strings_dir ) {
 
 	foreach ( $translations as $t ) {
 		$original = var_export( $t->getOriginal(), true );
+		$context  = cbox_strings_nonempty( $t->getContext() );
+		$plural   = cbox_strings_nonempty( $t->getPlural() );
+		$comment  = cbox_strings_extracted_comment( $t );
 
-		if ( $t->hasExtractedComments() ) {
-			$comments = array_map(
-				function ( $c ) {
-					return is_object( $c ) ? $c->getComment() : (string) $c;
-				},
-				$t->getExtractedComments()
-			);
-			$comment  = implode( ' ', array_unique( $comments ) );
+		if ( null !== $comment ) {
 			$lines[] = '';
 			$lines[] = '/* ' . str_replace( '*/', '* /', $comment ) . ' */';
 		}
 
-		if ( $t->hasContext() && $t->hasPlural() ) {
-			$line = sprintf( '_nx_noop( %s, %s, %s, %s );', $original, var_export( $t->getPlural(), true ), var_export( $t->getContext(), true ), $domain );
-		} elseif ( $t->hasContext() ) {
-			$line = sprintf( '_x( %s, %s, %s );', $original, var_export( $t->getContext(), true ), $domain );
-		} elseif ( $t->hasPlural() ) {
-			$line = sprintf( '_n_noop( %s, %s, %s );', $original, var_export( $t->getPlural(), true ), $domain );
+		if ( null !== $context && null !== $plural ) {
+			$line = sprintf( '_nx_noop( %s, %s, %s, %s );', $original, var_export( $plural, true ), var_export( $context, true ), $domain );
+		} elseif ( null !== $context ) {
+			$line = sprintf( '_x( %s, %s, %s );', $original, var_export( $context, true ), $domain );
+		} elseif ( null !== $plural ) {
+			$line = sprintf( '_n_noop( %s, %s, %s );', $original, var_export( $plural, true ), $domain );
 		} else {
 			$line = sprintf( '__( %s, %s );', $original, $domain );
 		}
 
 		$lines[] = $line;
 
-		if ( $t->hasExtractedComments() ) {
+		if ( null !== $comment ) {
 			$lines[] = '';
 		}
 	}
@@ -128,4 +132,35 @@ function cbox_strings_generate( $dir, $strings_dir ) {
 	}
 
 	WP_CLI::log( sprintf( '%s: %d strings written to %s', $package, count( $translations ), $file ) );
+}
+
+/**
+ * Normalizes an optional string value: gettext v4 uses '' for "none", v5 uses null.
+ *
+ * @param string|null $value Value.
+ * @return string|null
+ */
+function cbox_strings_nonempty( $value ) {
+	return ( null === $value || '' === $value ) ? null : (string) $value;
+}
+
+/**
+ * Gets a translation's extracted (translator) comments as a single string.
+ *
+ * gettext v4 returns an array (of strings, or WP-CLI's ParsedComment objects);
+ * v5 returns an iterable Comments object of strings.
+ *
+ * @param object $t Translation.
+ * @return string|null
+ */
+function cbox_strings_extracted_comment( $t ) {
+	$comments = [];
+	foreach ( $t->getExtractedComments() as $c ) {
+		$c = is_object( $c ) && method_exists( $c, 'getComment' ) ? $c->getComment() : (string) $c;
+		if ( '' !== trim( $c ) ) {
+			$comments[] = trim( $c );
+		}
+	}
+
+	return $comments ? implode( ' ', array_unique( $comments ) ) : null;
 }
