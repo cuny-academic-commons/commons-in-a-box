@@ -60,6 +60,13 @@ It is possible to install Commons In A Box on an existing WordPress site, and it
 
 == Changelog ==
 
+= 1.8.2 =
+* Commons In A Box now requires PHP 7.2 or higher.
+* Updated plugins (OpenLab): bbPress 2.6.24, BP Classic 1.4.1, BP Group Documents 2.1, BuddyPress 14.5.7, BuddyPress Docs 2.2.8, BuddyPress Docs In Group 1.0.6, BuddyPress Group Email Subscription 4.3.0, Event Organiser 3.12.13, PressForward 5.9.6
+* Updated plugins (Classic): bbPress 2.6.24, BP Classic 1.4.1, BP Groupblog 1.9.4, BuddyPress 14.5.7, BuddyPress Docs 2.2.8, BuddyPress Group Email Subscription 4.3.0
+* Many of these plugin updates are security releases. All sites are strongly encouraged to update.
+* Note: After updating BuddyPress Group Email Subscription, unsubscribe links in previously sent emails no longer work, and group welcome emails are sent from the site's default address.
+
 = 1.8.1 =
 * Fixed bug with 1.8.0 release package.
 

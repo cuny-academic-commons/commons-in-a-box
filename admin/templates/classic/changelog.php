@@ -17,28 +17,29 @@
 				</a>
 			</h2>
 
-			<?php /*
 			<div class="changelog">
 				<h3><?php _e( 'Under the Hood', 'commons-in-a-box' ); ?></h3>
 
 				<div class="feature-section col two-col">
-
-					<div class="last-feature">
-						<li><?php esc_html_e( 'Compatibility with BuddyPress 14.0+.', 'commons-in-a-box' ); ?></li>
-						<li><?php esc_html_e( 'Compatibility with S3 Uploads plugin', 'commons-in-a-box' ); ?></li>
-						<li><?php esc_html_e( 'Improved compatibility with PHP 8.0+', 'commons-in-a-box' ); ?></li>
-					</div>
+					<ul>
+						<li><?php esc_html_e( 'Commons In A Box now requires PHP 7.2 or higher.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'Many of the plugin updates in this release are security releases. All sites are strongly encouraged to update.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'After updating BuddyPress Group Email Subscription, unsubscribe links in previously sent emails no longer work, and group welcome emails are sent from the site\'s default address.', 'commons-in-a-box' ); ?></li>
+					</ul>
 				</div>
 			</div>
-			*/ ?>
 
 			<div class="changelog">
 				<h3><?php esc_html_e( 'Plugin Updates', 'commons-in-a-box' ); ?></h3>
 
 				<div class="feature-section">
 					<ul>
-						<li>BuddyPress 14.5.0</li>
-						<li>BuddyPress Docs 2.2.7</li>
+						<li>bbPress 2.6.24</li>
+						<li>BP Classic 1.4.1</li>
+						<li>BP Groupblog 1.9.4</li>
+						<li>BuddyPress 14.5.7</li>
+						<li>BuddyPress Docs 2.2.8</li>
+						<li>BuddyPress Group Email Subscription 4.3.0</li>
 					</ul>
 				</div>
 			</div>
