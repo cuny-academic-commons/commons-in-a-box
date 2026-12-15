@@ -2,6 +2,7 @@
 Contributors: cuny-academic-commons, boonebgorges, r-a-y
 Tags: commons, cuny, community, education, academic, buddypress
 Requires at least: 4.9.8
+Requires PHP: 7.2.0
 Tested up to: 7.0
 Stable tag: 1.8.1
 License: GPLv3

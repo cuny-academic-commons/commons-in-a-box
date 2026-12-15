@@ -9,6 +9,7 @@ Author URI: http://commons.gc.cuny.edu
 Licence: GPLv3
 Network: true
 Core: >=4.9.8
+Requires PHP: 7.2.0
 Text Domain: commons-in-a-box
 Domain Path: /languages
 */
