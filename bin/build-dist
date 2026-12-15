@@ -1,0 +1,137 @@
+#!/usr/bin/env bash
+#
+# Build a WordPress-ready Commons In A Box distribution zip.
+#
+# Usage: bin/build-dist [version] [output-dir]
+#
+#   version     Used in the zip filename. Defaults to the Version: header in
+#               loader.php.
+#   output-dir  Where the zip is written. Defaults to ./dist.
+#
+# The build is made from a `git archive` of HEAD in a temporary directory, so
+# it never modifies your working tree and uncommitted changes are NOT included.
+# This is the same script that .github/workflows/build-release.yml runs on tag
+# push, so a local build matches the one attached to the GitHub release.
+#
+# Steps:
+#   1. Export HEAD to a staging directory.
+#   2. Run cbox-distro: download pinned GitHub packages into includes/zip/ and
+#      point the package definitions at the local copies.
+#   3. Clone the pinned cbox-openlab-core and openlab-theme and run
+#      cbox-strings to generate languages/strings/*.php.
+#   4. Generate languages/commons-in-a-box.pot.
+#   5. Copy everything not listed in .distignore into commons-in-a-box/ and zip.
+#
+# Requires: git, php, wp (WP-CLI with the i18n command), wget, rsync, zip, unzip.
+#
+# Set KEEP_BUILD_DIR=1 to keep the temporary build directory for inspection.
+
+set -euo pipefail
+
+SLUG=commons-in-a-box
+REPO_ROOT=$(git rev-parse --show-toplevel)
+
+VERSION=${1:-}
+OUT_DIR=${2:-"$REPO_ROOT/dist"}
+
+die() { echo "Error: $*" >&2; exit 1; }
+warn() {
+	if [ -n "${GITHUB_ACTIONS:-}" ]; then
+		echo "::warning::$*"
+	else
+		echo "Warning: $*" >&2
+	fi
+}
+
+for cmd in git php wp wget rsync zip unzip; do
+	command -v "$cmd" >/dev/null 2>&1 || die "'$cmd' is required but not installed."
+done
+
+HEADER_VERSION=$(sed -n -E 's/^Version:[[:space:]]*([^[:space:]]+).*/\1/p' "$REPO_ROOT/loader.php" | head -n1)
+[ -n "$HEADER_VERSION" ] || die "Could not read the Version: header from loader.php."
+
+if [ -z "$VERSION" ]; then
+	VERSION=$HEADER_VERSION
+elif [ "$VERSION" != "$HEADER_VERSION" ]; then
+	warn "Building '$VERSION' but loader.php says Version: $HEADER_VERSION."
+fi
+
+mkdir -p "$OUT_DIR"
+OUT_DIR=$(cd "$OUT_DIR" && pwd)
+ZIP="$OUT_DIR/$SLUG-$VERSION.zip"
+
+BUILD_DIR=$(mktemp -d)
+cleanup() {
+	if [ -n "${KEEP_BUILD_DIR:-}" ]; then
+		echo "Build directory kept at $BUILD_DIR"
+	else
+		rm -rf "$BUILD_DIR"
+	fi
+}
+trap cleanup EXIT
+
+STAGE="$BUILD_DIR/stage"
+DIST="$BUILD_DIR/dist/$SLUG"
+mkdir -p "$STAGE" "$DIST"
+
+echo "==> Exporting $(git -C "$REPO_ROOT" rev-parse --short HEAD) to staging directory"
+git -C "$REPO_ROOT" archive --format=tar HEAD | tar -x -C "$STAGE"
+cd "$STAGE"
+
+echo "==> Downloading pinned GitHub packages (cbox-distro)"
+mkdir -p includes/zip
+bash ./cbox-distro
+
+# cbox-distro does not stop when a download fails, and wget leaves an empty or
+# partial file behind. Make sure every package is a real zip before going on.
+shopt -s nullglob
+zips=(includes/zip/*)
+[ ${#zips[@]} -gt 0 ] || die "cbox-distro did not download any packages."
+for z in "${zips[@]}"; do
+	unzip -tq "$z" >/dev/null 2>&1 || die "Downloaded package is not a valid zip: $z"
+done
+echo "    ${#zips[@]} packages downloaded and verified."
+
+# cbox-distro must have rewritten every GitHub download URL to a local path.
+if grep -nE "https?://github\.com/.*/archive/" includes/classic/*.php includes/openlab/*.php; then
+	die "GitHub download URLs remain in the package definitions after cbox-distro."
+fi
+
+echo "==> Fetching sister packages for string extraction"
+# Read the pinned versions from the original (pre-cbox-distro) definitions.
+pinned_version() {
+	git -C "$REPO_ROOT" show "HEAD:$1" \
+		| grep -oE "github\.com/cuny-academic-commons/$2/archive/[^']+\.zip" \
+		| head -n1 \
+		| sed -E 's,.*/archive/(.+)\.zip,\1,'
+}
+
+SISTERS="$BUILD_DIR/sister-packages"
+mkdir -p "$SISTERS"
+for pair in "cbox-openlab-core:includes/openlab/plugins.php" "openlab-theme:includes/openlab/openlab.php"; do
+	repo=${pair%%:*}
+	file=${pair#*:}
+	ref=$(pinned_version "$file" "$repo")
+	[ -n "$ref" ] || die "Could not find the pinned $repo version in $file."
+	echo "    $repo @ $ref"
+	git -c advice.detachedHead=false clone -q --depth 1 --branch "$ref" \
+		"https://github.com/cuny-academic-commons/$repo.git" "$SISTERS/$repo" \
+		|| die "Could not clone $repo at $ref."
+done
+
+echo "==> Generating sister-package strings (cbox-strings)"
+wp --skip-wordpress eval-file .github/scripts/cbox-strings.php "$SISTERS/cbox-openlab-core" "$SISTERS/openlab-theme"
+
+echo "==> Generating languages/$SLUG.pot"
+wp i18n make-pot . "languages/$SLUG.pot" --domain="$SLUG" --skip-js --exclude=includes/zip
+
+echo "==> Assembling $SLUG/"
+rsync -a --exclude-from="$STAGE/.distignore" "$STAGE/" "$DIST/"
+
+rm -f "$ZIP"
+(cd "$BUILD_DIR/dist" && zip -qr "$ZIP" "$SLUG")
+echo "==> Built $ZIP"
+
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+	echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+fi

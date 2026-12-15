@@ -1,1 +1,5 @@
 /vendor/
+/includes/zip/
+/languages/
+/tmp/
+/dist/
