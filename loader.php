@@ -3,7 +3,7 @@
 Plugin Name: Commons In A Box
 Plugin URI: http://commonsinabox.org
 Description: A suite of community and collaboration tools for WordPress, designed especially for academic communities
-Version: 1.8.1
+Version: 1.8.2-beta1
 Author: CUNY Academic Commons
 Author URI: http://commons.gc.cuny.edu
 Licence: GPLv3
@@ -164,10 +164,10 @@ class Commons_In_A_Box {
 		/** VERSION ***********************************************************/
 
 		// CBOX version
-		$this->version       = '1.8.1';
+		$this->version       = '1.8.2-beta2';
 
 		// UTC date of CBOX version release
-		$this->revision_date = '2026-07-16 19:00 UTC';
+		$this->revision_date = '2026-12-16 12:00 UTC';
 
 		/** FILESYSTEM ********************************************************/
 
