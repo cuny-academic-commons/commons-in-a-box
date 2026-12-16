@@ -25,6 +25,10 @@
 						<li><?php esc_html_e( 'Commons In A Box now requires PHP 7.2 or higher.', 'commons-in-a-box' ); ?></li>
 						<li><?php esc_html_e( 'Many of the plugin updates in this release are security releases. All sites are strongly encouraged to update.', 'commons-in-a-box' ); ?></li>
 						<li><?php esc_html_e( 'After updating BuddyPress Group Email Subscription, unsubscribe links in previously sent emails no longer work, and group welcome emails are sent from the site\'s default address.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'Fixed bug that caused dropdowns in the network toolbar, such as Friend Requests, to show incorrect items on certain pages.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'Improved compatibility with Co-Authors Plus during site cloning. Bylines are updated to match the clone\'s content attribution setting, and authors who aren\'t users on the new site no longer appear in the Authors list.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'Fixed CBOX toolbar styling on Gravity Forms Dashboard pages.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'Added missing translation support in the network toolbar.', 'commons-in-a-box' ); ?></li>
 					</ul>
 				</div>
 			</div>
@@ -47,21 +51,17 @@
 				</div>
 			</div>
 
-			<?php /*
 			<div class="changelog">
 				<h3><?php esc_html_e( 'Theme Updates', 'commons-in-a-box' ); ?></h3>
 
 				<div class="feature-section">
 					<ul>
-						<li><?php esc_html_e( 'Added "attention required" bubble for pending membership requests to group nav menus.', 'commons-in-a-box' ); ?></li>
-						<li><?php esc_html_e( 'Ensure that "Sign Up" sectiond doesn\'t appear in the homepage login box when registration is disabled.', 'commons-in-a-box' ); ?></li>
-						<li><?php esc_html_e( 'Improve "required" behavior for academic units during group creation/edit.', 'commons-in-a-box' ); ?></li>
-						<li><?php esc_html_e( 'Improve handling of browser focus during registration AJAX events.', 'commons-in-a-box' ); ?></li>
-						<li><?php esc_html_e( 'Contrast improvements for accessibility.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'The homepage login box template is now loaded through the BuddyPress template stack, so it can be overridden.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'The "Need Help?" section of the homepage login box is now hidden when the site has no Help page.', 'commons-in-a-box' ); ?></li>
+						<li><?php esc_html_e( 'Translation and escaping improvements in the homepage login box.', 'commons-in-a-box' ); ?></li>
 					</ul>
 				</div>
 			</div>
-			*/ ?>
 
 			<div class="return-to-dashboard">
 				<?php printf( __( '<a href="%s">Return to the CBOX dashboard &rarr;</a>', 'commons-in-a-box' ), self_admin_url( 'admin.php?page=cbox' ) ); ?>

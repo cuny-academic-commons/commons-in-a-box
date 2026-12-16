@@ -66,6 +66,13 @@ It is possible to install Commons In A Box on an existing WordPress site, and it
 * Updated plugins (Classic): bbPress 2.6.24, BP Classic 1.4.1, BP Groupblog 1.9.4, BuddyPress 14.5.7, BuddyPress Docs 2.2.8, BuddyPress Group Email Subscription 4.3.0
 * Many of these plugin updates are security releases. All sites are strongly encouraged to update.
 * Note: After updating BuddyPress Group Email Subscription, unsubscribe links in previously sent emails no longer work, and group welcome emails are sent from the site's default address.
+* OpenLab: Fixed bug that caused dropdowns in the network toolbar, such as Friend Requests, to show incorrect items on certain pages.
+* OpenLab: Improved compatibility with Co-Authors Plus during site cloning. Bylines are updated to match the clone's content attribution setting, and authors who aren't users on the new site no longer appear in the Authors list.
+* OpenLab: Fixed CBOX toolbar styling on Gravity Forms Dashboard pages.
+* OpenLab: Added missing translation support in the network toolbar.
+* OpenLab: The homepage login box template is now loaded through the BuddyPress template stack, so it can be overridden.
+* OpenLab: The "Need Help?" section of the homepage login box is now hidden when the site has no Help page.
+* OpenLab: Translation and escaping improvements in the homepage login box.
 
 = 1.8.1 =
 * Fixed bug with 1.8.0 release package.
